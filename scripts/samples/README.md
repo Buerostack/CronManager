@@ -36,11 +36,6 @@ Example of a manually-triggered task:
 - Can accept parameters
 - Demonstrates parameter passing
 
-**Usage:** Trigger via API with optional parameters:
-```bash
-curl -X POST http://localhost:9010/execute/04-shell-basic/manual_script -d "params=test_value"
-```
-
 ### backup.sh
 Simulated backup script demonstrating:
 - Environment variable usage (BACKUP_DIR, RETENTION_DAYS)
@@ -99,40 +94,34 @@ All scripts must:
 3. Exit with proper exit codes (0 for success, non-zero for failure)
 4. Log meaningful output to stdout
 
-## Environment Variables
+## Usage
 
-Scripts can access environment variables configured in `application.yml`:
+### Creating Jobs
+
+To use these scripts in jobs, create a YAML file in `DSL/samples/shell/`:
 
 ```yaml
-application:
-  shellEnvironment:
-    BACKUP_DIR: /tmp/backups
-    RETENTION_DAYS: "7"
-    DATA_SOURCE: /data/input
-    OUTPUT_DIR: /data/output
-    # ... more variables
+my_script_job:
+  trigger: "0 0 * * * ?"  # Hourly
+  type: exec
+  command: ./scripts/samples/hello_world.sh
 ```
 
-Only variables listed in the job's `allowedEnvs` will be available to the script.
+For complete guidance, see:
+- **[Creating Shell Jobs](../../docs/how-to/create-shell-job.md)** - Complete shell job guide
+- **[Shell Job Samples](../../DSL/samples/README.md)** - YAML configuration examples
 
-## Testing Scripts
+### Testing Scripts
 
-### Run locally
+**Run locally:**
 ```bash
 cd scripts/samples
 ./hello_world.sh
 ```
 
-### Run via CronManager
-```bash
-curl -X POST http://localhost:9010/execute/04-shell-basic/hello_world
-```
+**Run via CronManager:**
 
-### Pass parameters
-```bash
-curl -X POST http://localhost:9010/execute/04-shell-basic/manual_script \
-  -d "params=my_parameter_value"
-```
+See **[Getting Started Guide](../../docs/GETTING_STARTED.md#verify-installation)** for testing commands.
 
 ## Best Practices
 
@@ -143,38 +132,12 @@ curl -X POST http://localhost:9010/execute/04-shell-basic/manual_script \
 5. **Document your scripts**: Include comments explaining what the script does
 6. **Test independently**: Always test scripts outside CronManager first
 
-## Example Script Template
+## Script Template
 
-```bash
-#!/bin/bash
-# Script description
+For a complete script template with best practices, see **[Shell Job Guide - Script Examples](../../docs/how-to/create-shell-job.md#script-examples)**.
 
-echo "========================================="
-echo "Script Name Started"
-echo "Timestamp: $(date)"
-echo "========================================="
-echo ""
+## See Also
 
-# Use environment variables with defaults
-MY_VAR=${MY_VAR:-default_value}
-
-echo "--- Configuration ---"
-echo "My Variable: $MY_VAR"
-echo ""
-
-# Main script logic
-echo "Step 1: Doing something..."
-echo "Step 2: Doing something else..."
-
-# Error handling example
-if [ $? -ne 0 ]; then
-    echo "ERROR: Something failed"
-    exit 1
-fi
-
-echo ""
-echo "========================================="
-echo "Script completed successfully!"
-echo "========================================="
-exit 0
-```
+- **[Environment Variables](../../docs/how-to/create-shell-job.md#using-environment-variables)** - How to configure and use environment variables
+- **[Troubleshooting](../../docs/TROUBLESHOOTING.md#script-execution-issues)** - Script execution issues
+- **[Basic Shell Job Example](../../examples/basic-shell-job/)** - Runnable example

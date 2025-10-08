@@ -71,65 +71,43 @@ job_name:
   endDate: 1735689600000      # Optional: Unix timestamp (ms)
 ```
 
-## Cron Expression Format
+## Usage
 
-Quartz cron format: `second minute hour day-of-month month day-of-week`
+### Creating Your Own Jobs
 
-Examples:
-- `0 * * * * ?` - Every minute
+1. Create a YAML file in the appropriate subdirectory (`http/` or `shell/`)
+2. Define your job using the structure above
+3. Restart CronManager: `docker-compose restart`
+
+For detailed guides, see:
+- **[Creating HTTP Jobs](../../docs/how-to/create-http-job.md)** - Complete HTTP job guide
+- **[Creating Shell Jobs](../../docs/how-to/create-shell-job.md)** - Complete shell job guide
+- **[Advanced Scheduling](../../examples/advanced-scheduling/)** - Cron expression patterns
+
+### Testing Jobs
+
+See **[Getting Started Guide](../../docs/GETTING_STARTED.md#verify-installation)** for verification commands.
+
+## Quick Reference
+
+**Cron format**: `second minute hour day-of-month month day-of-week`
+
+Common patterns:
 - `0 */5 * * * ?` - Every 5 minutes
-- `0 0 * * * ?` - Every hour
 - `0 0 9 * * ?` - Daily at 9 AM
 - `0 0 9 ? * MON-FRI` - Weekdays at 9 AM
-- `0 0 0 1 * ?` - First day of month at midnight
 
-## Testing Jobs
-
-### List all jobs
-```bash
-curl http://localhost:9010/jobs
-```
-
-### Execute a job manually
-```bash
-curl -X POST http://localhost:9010/execute/http-health-check/health_check
-```
-
-### Check running jobs
-```bash
-curl http://localhost:9010/running
-```
-
-### Stop a running job
-```bash
-curl -X POST http://localhost:9010/stop/http-health-check/health_check
-```
-
-## Environment Variables
-
-Environment variables are configured in `application.yml` and can be used by shell scripts:
-
-```yaml
-application:
-  shellEnvironment:
-    BACKUP_DIR: /tmp/backups
-    RETENTION_DAYS: "7"
-    DATA_SOURCE: /data/input
-    OUTPUT_DIR: /data/output
-    TEMP_DIR: /tmp
-    MAX_AGE_DAYS: "7"
-    MAINTENANCE_MODE: standard
-    REPORT_TYPE: weekly
-    EMAIL_RECIPIENTS: admin@example.com
-```
-
-Only environment variables listed in the job's `allowedEnvs` array will be available to the script.
+For comprehensive cron patterns, see **[Advanced Scheduling Guide](../../examples/advanced-scheduling/README.md)**.
 
 ## Notes
 
-- Each YAML file typically contains one job (except `schedules/examples.yaml` which demonstrates patterns)
+- Each YAML file typically contains one job (except `schedules/examples.yaml`)
 - Group names are derived from directory path + filename (e.g., `http/health-check.yaml` → group: `http-health-check`)
 - Jobs are referenced as `{groupName}/{jobName}` in the API
 - Scripts must be executable (`chmod +x`)
-- Scripts are executed from the `appRootPath` directory (default: `/app`)
-- Multiple jobs can be defined in a single YAML file (all will be executed according to their schedules)
+- Multiple jobs can be defined in a single YAML file
+
+## See Also
+
+- **[API Reference](../../docs/reference/openapi.yaml)** - Complete API documentation
+- **[Troubleshooting](../../docs/TROUBLESHOOTING.md)** - Common issues and solutions
