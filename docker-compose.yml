@@ -1,0 +1,62 @@
+services:
+  timescaledb:
+    container_name: cronmanager-timescaledb
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      - POSTGRES_DB=cronmanager
+      - POSTGRES_USER=cronmanager
+      - POSTGRES_PASSWORD=cronmanager_password
+      - TZ=Europe/Tallinn
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescaledb-data:/var/lib/postgresql/data
+    networks:
+      - cronmanager-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cronmanager -d cronmanager"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cronmanager:
+    container_name: cronmanager
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cronmanager:latest
+    ports:
+      - "9010:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - TZ=Europe/Tallinn
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://timescaledb:5432/cronmanager
+      - SPRING_DATASOURCE_USERNAME=cronmanager
+      - SPRING_DATASOURCE_PASSWORD=cronmanager_password
+    volumes:
+      # Mount DSL directory for hot-reload (optional)
+      - ./DSL:/app/DSL:ro
+      # Mount scripts directory (optional)
+      - ./scripts:/app/scripts:ro
+    networks:
+      - cronmanager-network
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  timescaledb-data:
+    name: cronmanager-timescaledb-data
+
+networks:
+  cronmanager-network:
+    name: cronmanager-network
+    driver: bridge

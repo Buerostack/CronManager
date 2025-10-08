@@ -1,0 +1,419 @@
+openapi: 3.0.3
+info:
+  title: CronManager API
+  description: |
+    RESTful API for managing scheduled jobs in CronManager.
+
+    CronManager is a Quartz-based job scheduler that supports HTTP requests and shell script execution.
+    This API allows you to list, execute, stop, and reload jobs dynamically.
+  version: 0.1.0
+  contact:
+    name: Buerostack Team
+    url: https://github.com/buerostack/CronManager
+  license:
+    name: MIT
+    url: https://github.com/buerostack/CronManager/blob/main/LICENSE
+
+servers:
+  - url: http://localhost:9010
+    description: Local development server
+  - url: http://localhost:8080
+    description: Local development (non-Docker)
+
+tags:
+  - name: jobs
+    description: Job management operations
+  - name: execution
+    description: Job execution control
+  - name: health
+    description: Health and status checks
+
+paths:
+  /:
+    get:
+      summary: Health check
+      description: Simple endpoint to verify the application is running
+      tags:
+        - health
+      responses:
+        '200':
+          description: Application is running
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "CronManager started"
+
+  /jobs:
+    get:
+      summary: List all jobs
+      description: Returns all scheduled jobs across all groups
+      tags:
+        - jobs
+      responses:
+        '200':
+          description: List of all jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+              examples:
+                jobs:
+                  value:
+                    - groupName: "http-monitoring"
+                      jobName: "health_check"
+                      trigger: "0 */5 * * * ?"
+                      status: "NORMAL"
+                      nextFireTime: "2025-10-08T10:15:00Z"
+                    - groupName: "shell-tasks"
+                      jobName: "backup_job"
+                      trigger: "0 0 2 * * ?"
+                      status: "NORMAL"
+                      nextFireTime: "2025-10-09T02:00:00Z"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /jobs/{groupName}:
+    get:
+      summary: List jobs in a group
+      description: Returns all jobs in a specific group (YAML file name)
+      tags:
+        - jobs
+      parameters:
+        - name: groupName
+          in: path
+          required: true
+          description: The name of the job group (YAML file name without extension)
+          schema:
+            type: string
+          example: "http-monitoring"
+      responses:
+        '200':
+          description: List of jobs in the specified group
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /running:
+    get:
+      summary: List all running jobs
+      description: Returns all currently executing jobs across all groups
+      tags:
+        - jobs
+      responses:
+        '200':
+          description: List of running jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RunningJob'
+              examples:
+                runningJobs:
+                  value:
+                    - groupName: "shell-tasks"
+                      jobName: "long_running_script"
+                      fireTime: "2025-10-08T10:05:00Z"
+                      runTime: 45000
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /running/{groupName}:
+    get:
+      summary: List running jobs in a group
+      description: Returns currently executing jobs in a specific group
+      tags:
+        - jobs
+      parameters:
+        - name: groupName
+          in: path
+          required: true
+          description: The name of the job group
+          schema:
+            type: string
+          example: "shell-tasks"
+      responses:
+        '200':
+          description: List of running jobs in the group
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RunningJob'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /execute/{groupName}/{jobName}:
+    post:
+      summary: Execute a job manually
+      description: |
+        Triggers immediate execution of a job, bypassing the schedule.
+        The job will run asynchronously and this endpoint returns immediately.
+
+        Optional query parameters can be passed to the job.
+      tags:
+        - execution
+      parameters:
+        - name: groupName
+          in: path
+          required: true
+          description: The name of the job group (YAML file name)
+          schema:
+            type: string
+          example: "http-monitoring"
+        - name: jobName
+          in: path
+          required: true
+          description: The name of the job to execute
+          schema:
+            type: string
+          example: "health_check"
+      responses:
+        '200':
+          description: Job execution triggered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionResponse'
+              examples:
+                success:
+                  value:
+                    status: "success"
+                    message: "Job http-monitoring.health_check triggered successfully"
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  value:
+                    error: "Job not found"
+                    message: "No job found with name 'invalid_job' in group 'http-monitoring'"
+        '500':
+          description: Execution failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /stop/{groupName}/{jobName}:
+    post:
+      summary: Stop a running job
+      description: |
+        Interrupts a currently executing job.
+        The job must support interruption for this to work properly.
+      tags:
+        - execution
+      parameters:
+        - name: groupName
+          in: path
+          required: true
+          description: The name of the job group
+          schema:
+            type: string
+          example: "shell-tasks"
+        - name: jobName
+          in: path
+          required: true
+          description: The name of the job to stop
+          schema:
+            type: string
+          example: "long_running_script"
+      responses:
+        '200':
+          description: Job stopped successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionResponse'
+              examples:
+                success:
+                  value:
+                    status: "success"
+                    message: "Job shell-tasks.long_running_script stopped successfully"
+        '404':
+          description: Job not found or not running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Failed to stop job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reload/{groupName}:
+    post:
+      summary: Reload jobs from YAML files
+      description: |
+        Re-reads job definitions from YAML files and updates the scheduler.
+        Use this after modifying YAML job definitions without restarting the application.
+      tags:
+        - jobs
+      parameters:
+        - name: groupName
+          in: path
+          required: false
+          description: Optional group name to filter results after reload
+          schema:
+            type: string
+          example: "http-monitoring"
+      responses:
+        '200':
+          description: Jobs reloaded successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+        '500':
+          description: Reload failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /actuator/health:
+    get:
+      summary: Spring Boot health check
+      description: Spring Boot Actuator health endpoint
+      tags:
+        - health
+      responses:
+        '200':
+          description: Application health status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [UP, DOWN]
+                  components:
+                    type: object
+              examples:
+                healthy:
+                  value:
+                    status: "UP"
+                    components:
+                      db:
+                        status: "UP"
+                      diskSpace:
+                        status: "UP"
+
+components:
+  schemas:
+    Job:
+      type: object
+      description: Scheduled job information
+      properties:
+        groupName:
+          type: string
+          description: Job group name (YAML file name)
+          example: "http-monitoring"
+        jobName:
+          type: string
+          description: Job name
+          example: "health_check"
+        trigger:
+          type: string
+          description: Quartz cron expression
+          example: "0 */5 * * * ?"
+        status:
+          type: string
+          description: Job status
+          enum: [NORMAL, PAUSED, COMPLETE, ERROR, BLOCKED]
+          example: "NORMAL"
+        nextFireTime:
+          type: string
+          format: date-time
+          description: Next scheduled execution time
+          example: "2025-10-08T10:15:00Z"
+        previousFireTime:
+          type: string
+          format: date-time
+          description: Last execution time
+          example: "2025-10-08T10:10:00Z"
+        jobType:
+          type: string
+          description: Type of job
+          enum: [http, exec]
+          example: "http"
+
+    RunningJob:
+      type: object
+      description: Currently executing job
+      properties:
+        groupName:
+          type: string
+          description: Job group name
+          example: "shell-tasks"
+        jobName:
+          type: string
+          description: Job name
+          example: "backup_job"
+        fireTime:
+          type: string
+          format: date-time
+          description: When the job started
+          example: "2025-10-08T02:00:00Z"
+        runTime:
+          type: integer
+          description: How long the job has been running (milliseconds)
+          example: 15000
+
+    ExecutionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [success, error]
+          example: "success"
+        message:
+          type: string
+          example: "Job executed successfully"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Internal Server Error"
+        message:
+          type: string
+          example: "An unexpected error occurred"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-10-08T10:15:30Z"
