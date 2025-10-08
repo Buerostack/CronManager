@@ -1,6 +1,54 @@
 # Changelog
 
-## [0.1.0] - wip/0.1.0 Branch
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2025-10-08 - Documentation Release
+
+### Added
+
+#### Comprehensive Documentation Following ADR-001 Standards
+
+**Core Documentation:**
+- Updated `README.md` with required sections: About, Quick Start, Installation, Basic Usage, Documentation, Contributing, and License
+- Added `CONTRIBUTING.md` with complete contribution guidelines, coding standards, commit message format, and PR process
+- Maintainer and status information added to project metadata
+
+**Architecture Documentation:**
+- `docs/architecture/overview.md` - High-level system architecture with component diagrams using Mermaid
+- `docs/architecture/data-flow.md` - Detailed sequence diagrams for job loading, HTTP execution, shell execution, manual triggers, and error handling
+- `docs/architecture/file-structure.md` - Complete project structure documentation with directory purposes and file naming conventions
+
+**API Reference:**
+- `docs/reference/openapi.yaml` - Complete OpenAPI 3.0 specification for all REST endpoints with request/response schemas and examples
+
+**How-To Guides:**
+- `docs/how-to/create-http-job.md` - Comprehensive guide for creating HTTP request jobs (GET, POST, PUT, DELETE, PATCH)
+- `docs/how-to/create-shell-job.md` - Complete guide for shell script jobs with environment variables and best practices
+- `docs/how-to/deploy-production.md` - Production deployment guide covering Docker, security, monitoring, backup, and scaling
+
+**Runnable Examples:**
+- `examples/basic-http-job/` - HTTP GET request example with complete README and YAML configuration
+- `examples/basic-shell-job/` - Shell script example with executable script, YAML definition, and detailed README
+- `examples/advanced-scheduling/` - Complex scheduling patterns with cron expression reference and time-bounded jobs
+
+### Changed
+- README.md structure aligned with ADR-001 publishing standards
+- Documentation now includes Mermaid diagrams for visual architecture representation
+- All examples include dependency files and detailed execution instructions
+
+### Documentation Standards Met
+- ✅ Required files: README.md, LICENSE, CHANGELOG.md, CONTRIBUTING.md
+- ✅ Architecture documentation: 3+ files with Mermaid diagrams
+- ✅ How-to guides: 3 comprehensive step-by-step guides
+- ✅ API reference: OpenAPI 3.0 specification
+- ✅ Runnable examples: 3 complete examples with READMEs
+
+## [0.1.0] - Previous Development
 
 ### Docker & Production Ready Changes
 
