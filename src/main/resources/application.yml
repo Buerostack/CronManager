@@ -1,7 +1,23 @@
 application:
-  configPath: DSL/
-  allowedOrigins: 192.168.10.1
+  configPath: DSL/samples/
+  allowedOrigins: localhost,192.168.10.1,127.0.0.1
   shellEnvironment:
-    PARAMETER1=parameter1value
-    PARAMETER2=parameter2value
-  appRootPath: /Users/rdn/Work/Byro/CronManager
+    BACKUP_DIR: /tmp/backups
+    RETENTION_DAYS: "7"
+    DATA_SOURCE: /data/input
+    OUTPUT_DIR: /data/output
+    TEMP_DIR: /tmp
+    MAX_AGE_DAYS: "7"
+    MAINTENANCE_MODE: standard
+    REPORT_TYPE: weekly
+    EMAIL_RECIPIENTS: admin@example.com
+  appRootPath: /app
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

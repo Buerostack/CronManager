@@ -1,0 +1,51 @@
+application:
+  configPath: /app/DSL/samples/
+  allowedOrigins: "*"
+  shellEnvironment:
+    BACKUP_DIR: /tmp/backups
+    RETENTION_DAYS: "7"
+    DATA_SOURCE: /data/input
+    OUTPUT_DIR: /data/output
+    TEMP_DIR: /tmp
+    MAX_AGE_DAYS: "7"
+    MAINTENANCE_MODE: standard
+    REPORT_TYPE: weekly
+    EMAIL_RECIPIENTS: admin@example.com
+  appRootPath: /app
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://timescaledb:5432/cronmanager
+    username: cronmanager
+    password: cronmanager_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: false
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+logging:
+  level:
+    root: INFO
+    ee.buerostack.cronmanager: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

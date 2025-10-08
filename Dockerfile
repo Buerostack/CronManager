@@ -1,41 +1,65 @@
-FROM eclipse-temurin:17-jdk AS build
+# Build stage
+FROM eclipse-temurin:17-jdk-alpine AS build
 WORKDIR /workspace/app
 
+# Copy Gradle wrapper and dependencies
 COPY gradlew .
-COPY gradlew.bat .
 COPY gradle gradle
 COPY build.gradle .
+COPY settings.gradle .
+
+# Download dependencies (cached layer)
+RUN ./gradlew dependencies --no-daemon || true
+
+# Copy source code
 COPY src src
-COPY .env .env
-COPY scripts scripts
-COPY DSL DSL
 
-RUN chmod 754 ./gradlew
-RUN ./gradlew -Pprod clean bootJar
-RUN mkdir -p build/libs && (cd build/libs; jar -xf *.jar)
+# Build application
+RUN ./gradlew clean bootJar -x test --no-daemon
 
-FROM eclipse-temurin:17-jdk
-VOLUME /build/tmp
+# Extract JAR layers for better caching
+RUN mkdir -p build/extracted && \
+    java -Djarmode=layertools -jar build/libs/*.jar extract --destination build/extracted
 
-ARG DEPENDENCY=/workspace/app/build/libs
-COPY --from=build ${DEPENDENCY}/BOOT-INF/lib /app/lib
-COPY --from=build ${DEPENDENCY}/META-INF /app/META-INF
-COPY --from=build ${DEPENDENCY}/BOOT-INF/classes /app
-COPY DSL /DSL
-COPY scripts /app/scripts/
-COPY constants.ini /app/constants.ini
-RUN chmod a+x /app/scripts/*
+# Runtime stage
+FROM eclipse-temurin:17-jre-alpine
 
-ENV application.config-path=/DSL
+LABEL maintainer="Buerostack CronManager"
+LABEL description="CronManager - Cron-based job scheduler for Buerostack"
 
-COPY .env /app/.env
-RUN echo BUILDTIME=`date +%s` >> /app/.env
+# Install bash for shell scripts
+RUN apk add --no-cache bash curl
 
-RUN useradd cronmanager
-RUN chown -R cronmanager:cronmanager /app
-RUN chown -R cronmanager:cronmanager /DSL
+# Create app directory
+WORKDIR /app
+
+# Copy application layers from build stage
+COPY --from=build /workspace/app/build/extracted/dependencies/ ./
+COPY --from=build /workspace/app/build/extracted/spring-boot-loader/ ./
+COPY --from=build /workspace/app/build/extracted/snapshot-dependencies/ ./
+COPY --from=build /workspace/app/build/extracted/application/ ./
+
+# Copy DSL and scripts
+COPY DSL /app/DSL
+COPY scripts /app/scripts
+
+# Make scripts executable
+RUN chmod +x /app/scripts/samples/*.sh 2>/dev/null || true
+
+# Create non-root user
+RUN addgroup -S cronmanager && \
+    adduser -S cronmanager -G cronmanager && \
+    chown -R cronmanager:cronmanager /app
+
+# Switch to non-root user
 USER cronmanager
 
-EXPOSE 9010
+# Expose port
+EXPOSE 8080
 
-ENTRYPOINT ["java","-cp","app:app/lib/*","ee.buerokratt.cronmanager.CronManagerApplication"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+# Run application
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]

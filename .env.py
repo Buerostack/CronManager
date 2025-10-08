@@ -1,4 +1,0 @@
-RELEASE=python
-VERSION=1
-BUILD=1
-FIX=0
