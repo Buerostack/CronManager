@@ -1,14 +1,21 @@
 # CronManager
 
+**Maintained by**: Buerostack Team
+**Status**: Active Development
+
 A lightweight, Docker-ready cron-based job scheduler for the Buerostack platform. Schedule and manage HTTP requests and shell script executions with simple YAML configurations.
 
-## 🚀 Quick Start
+## About
+
+CronManager is a Quartz-based job scheduling service built with Spring Boot that enables you to orchestrate HTTP requests and shell script executions using simple YAML configuration files. Designed for containerized environments, it provides a RESTful API for job management and supports cron expressions for flexible scheduling.
+
+## Quick Start
 
 ### Prerequisites
 - Docker and Docker Compose installed
 - That's it!
 
-### Launch in 30 seconds
+### Get started in under 5 minutes
 
 ```bash
 # Clone the repository
@@ -37,7 +44,67 @@ curl http://localhost:9010/jobs
 curl http://localhost:9010/running
 ```
 
-## 📋 Features
+## Installation
+
+See [Quick Start](#quick-start) above for Docker-based installation.
+
+For local development without Docker:
+
+```bash
+# Clone the repository
+git clone https://github.com/buerostack/CronManager.git
+cd CronManager
+
+# Build the application
+./gradlew build
+
+# Run locally
+./gradlew bootRun
+```
+
+The application will start on port 8080 by default.
+
+## Basic Usage
+
+CronManager executes jobs defined in YAML files located in the `DSL/samples/` directory. Jobs can be HTTP requests or shell script executions.
+
+**Example: Schedule an HTTP health check**
+
+Create `DSL/samples/my-jobs.yaml`:
+```yaml
+health_check:
+  trigger: "0 */5 * * * ?"  # Every 5 minutes
+  type: http
+  method: GET
+  url: https://api.example.com/health
+```
+
+**Example: Run a shell script daily**
+
+Create `DSL/samples/my-jobs.yaml`:
+```yaml
+daily_backup:
+  trigger: "0 0 2 * * ?"  # Daily at 2 AM
+  type: exec
+  command: ./scripts/samples/backup.sh
+```
+
+Restart the application to load new jobs:
+```bash
+docker-compose restart
+```
+
+## Documentation
+
+- **[Getting Started Guide](docs/GETTING_STARTED.md)** - Detailed setup and configuration
+- **[Project Structure](docs/PROJECT_STRUCTURE.md)** - Codebase organization
+- **[Deployment Information](docs/DEPLOYMENT_INFO.md)** - Production deployment guide
+- **[Architecture Documentation](docs/architecture/)** - System architecture and design
+- **[DSL Samples](DSL/samples/README.md)** - Job definition examples
+- **[Script Samples](scripts/samples/README.md)** - Shell script examples
+- **[API Reference](docs/reference/openapi.yaml)** - OpenAPI specification
+
+## Features
 
 - **HTTP Jobs**: Execute GET, POST, PUT, DELETE, PATCH requests on schedule
 - **Shell Jobs**: Run shell scripts with environment variables
@@ -231,16 +298,13 @@ The project includes ready-to-use samples:
 
 See `DSL/samples/README.md` and `scripts/samples/README.md` for details.
 
-## 🤝 Contributing
+## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
 
-## 📄 License
+## License
 
-This project is part of the Buerostack initiative.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🔗 Links
 

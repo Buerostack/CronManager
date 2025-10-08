@@ -1,0 +1,19 @@
+business_hours_check:
+  trigger: "0 0 9-17 ? * MON-FRI"  # Weekdays 9 AM - 5 PM
+  type: http
+  method: GET
+  url: https://jsonplaceholder.typicode.com/users
+
+seasonal_job:
+  trigger: "0 0 12 * * ?"  # Daily at noon
+  type: http
+  method: GET
+  url: https://jsonplaceholder.typicode.com/posts
+  startDate: "2025-12-01T00:00:00"
+  endDate: "2025-12-31T23:59:59"
+
+multi_frequency_job:
+  trigger: "0 0 6,12,18 * * ?"  # At 6 AM, 12 PM, and 6 PM
+  type: http
+  method: GET
+  url: https://jsonplaceholder.typicode.com/todos/1

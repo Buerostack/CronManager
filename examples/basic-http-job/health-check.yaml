@@ -1,0 +1,5 @@
+api_health_check:
+  trigger: "0 * * * * ?"  # Every minute
+  type: http
+  method: GET
+  url: https://jsonplaceholder.typicode.com/posts/1
