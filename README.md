@@ -1,9 +1,25 @@
 # CronManager
 
-**Maintained by**: Buerostack Team
-**Status**: Active Development
+## Origin
 
-A lightweight, Docker-ready cron-based job scheduler for the Buerostack platform. Schedule and manage HTTP requests and shell script executions with simple YAML configurations.
+Originally developed at **Information System Authority of Estonia** (Riigi Infosüsteemi Amet, RIA) as part of the **[Bürokratt](https://github.com/buerokratt)** project.
+
+- **Original Repository**: [https://github.com/buerokratt/CronManager](https://github.com/buerokratt/CronManager)
+- **Original Development**: Since 2023
+- **Original Team**: [Bürokratt team](https://github.com/buerokratt)
+
+## Maintenance
+
+This repository is maintained by **[Rainer Türner](https://www.linkedin.com/in/rainer-t%C3%BCrner-aba66274/)** (architect and development lead of the original project) since October 2, 2025, under the **Buerostack** organization to continue active development without affecting the owner of Bürokratt's version of CronManager.
+
+- **Repository**: https://github.com/Buerostack/CronManager
+- **Maintained by**: Rainer Türner
+- **Project**: Buerostack
+- **Status**: Active Development
+
+---
+
+A lightweight, Docker-ready cron-based job scheduler. Schedule and manage HTTP requests and shell script executions with simple YAML configurations.
 
 ## About
 
@@ -19,7 +35,7 @@ CronManager is a Quartz-based job scheduling service built with Spring Boot that
 
 ```bash
 # Clone the repository
-git clone https://github.com/buerostack/CronManager.git
+git clone https://github.com/Buerostack/CronManager.git
 cd CronManager
 
 # Build and run
@@ -52,7 +68,7 @@ For local development without Docker:
 
 ```bash
 # Clone the repository
-git clone https://github.com/buerostack/CronManager.git
+git clone https://github.com/Buerostack/CronManager.git
 cd CronManager
 
 # Build the application
@@ -308,9 +324,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🔗 Links
 
-- [Buerostack Project](https://github.com/buerostack)
+- [Buerostack Project](https://github.com/Buerostack)
 - [Documentation](DSL/samples/README.md)
-- [Issue Tracker](https://github.com/buerostack/CronManager/issues)
+- [Issue Tracker](https://github.com/Buerostack/CronManager/issues)
 
 ## 🆘 Troubleshooting
 
@@ -341,4 +357,4 @@ docker exec cronmanager ls -la /app/scripts/samples/
 
 ---
 
-**Made with ❤️ for the Buerostack community**
+**Maintained by [Rainer Türner](https://www.linkedin.com/in/rainer-t%C3%BCrner-aba66274/) • Part of the [Buerostack](https://github.com/Buerostack) project**
